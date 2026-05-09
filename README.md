@@ -1,6 +1,6 @@
 # ShikimoriKit
 
-A Swift package for interacting with the [Shikimori](https://shikimori.one) API — one of the largest anime and manga databases and communities in the Russian-speaking world.
+A Swift package for interacting with the [Shikimori](https://shikimori.one) API.
 
 ## Features
 
