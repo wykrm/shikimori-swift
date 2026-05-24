@@ -1,19 +1,19 @@
 import Foundation
 
-/// Sorting order for anime list requests.
+/// Order type for anime list
 public enum OrderType: String {
     case id
     case ranked
     case kind
     case popularity
     case name
-    case airedOn  = "aired_on"
+    case airedOn = "aired_on"
     case episodes
     case status
     case random
 }
 
-/// Provides access to anime-related Shikimori REST API endpoints.
+/// Service for working with anime
 public actor AnimeService {
     private let networkManager: NetworkManager
 
@@ -21,20 +21,19 @@ public actor AnimeService {
         self.networkManager = networkManager
     }
 
-    /// Fetches a paginated list of anime with optional filters.
-    ///
+    /// Get list of anime
     /// - Parameters:
-    ///   - page: Page number (1-based). Defaults to `1`.
-    ///   - limit: Results per page. Capped at `50`. Defaults to `20`.
-    ///   - order: Sort order. Defaults to `.ranked`.
-    ///   - kind: Filter by anime type (e.g. `.tv`, `.movie`).
-    ///   - status: Filter by airing status (e.g. `.ongoing`, `.released`).
-    ///   - season: Filter by season string (e.g. `"summer_2017"`, `"2016"`, `"199x"`).
-    ///   - score: Minimum score filter in the range 1–9.
-    ///   - genre: Comma-separated genre IDs.
-    ///   - studio: Comma-separated studio IDs.
-    ///   - search: Full-text search query.
-    /// - Returns: Array of ``Anime`` matching the given criteria.
+    ///   - page: Page number (default: 1)
+    ///   - limit: Items per page (max: 50, default: 20)
+    ///   - order: Sort order (default: .ranked)
+    ///   - kind: Anime type filter
+    ///   - status: Anime status filter
+    ///   - season: Season filter (e.g., "summer_2017", "2016", "2014_2016", "199x")
+    ///   - score: Minimum score (1-9)
+    ///   - genre: Genre IDs (comma-separated)
+    ///   - studio: Studio IDs (comma-separated)
+    ///   - search: Search query
+    /// - Returns: Array of anime
     public func getAnimes(
         page: Int = 1,
         limit: Int = 20,
@@ -49,71 +48,85 @@ public actor AnimeService {
     ) async throws -> [Anime] {
         var parameters: [String: String] = ["order": order.rawValue]
 
-        if let kind   { parameters["kind"]   = kind.rawValue   }
-        if let status { parameters["status"] = status.rawValue }
-        if let season { parameters["season"] = season         }
-        if let score  { parameters["score"]  = String(score)  }
-        if let genre  { parameters["genre"]  = genre          }
-        if let studio { parameters["studio"] = studio         }
-        if let search { parameters["search"] = search         }
+        if let kind = kind {
+            parameters["kind"] = kind.rawValue
+        }
+        if let status = status {
+            parameters["status"] = status.rawValue
+        }
+        if let season = season {
+            parameters["season"] = season
+        }
+        if let score = score {
+            parameters["score"] = String(score)
+        }
+        if let genre = genre {
+            parameters["genre"] = genre
+        }
+        if let studio = studio {
+            parameters["studio"] = studio
+        }
+        if let search = search {
+            parameters["search"] = search
+        }
 
         let endpoint = AnimeEndpoint.list(page: page, limit: min(limit, 50), parameters: parameters)
         return try await networkManager.requestArray(endpoint)
     }
 
-    /// Fetches detailed information for a single anime.
-    ///
-    /// - Parameter id: Shikimori anime ID.
-    /// - Returns: ``AnimeDetailed`` with all available fields.
+    /// Get detailed anime information
+    /// - Parameter id: Anime ID
+    /// - Returns: Detailed anime
     public func getAnime(id: Int) async throws -> AnimeDetailed {
-        try await networkManager.request(AnimeEndpoint.detail(id: id))
+        let endpoint = AnimeEndpoint.detail(id: id)
+        return try await networkManager.request(endpoint)
     }
 
-    /// Fetches the character and staff roles for an anime.
-    ///
-    /// - Parameter animeId: Shikimori anime ID.
-    /// - Returns: Array of ``CharacterRole``.
+    /// Get character roles in anime
+    /// - Parameter animeId: Anime ID
+    /// - Returns: Array of character roles
     public func getRoles(animeId: Int) async throws -> [CharacterRole] {
-        try await networkManager.requestArray(AnimeEndpoint.roles(animeId: animeId))
+        let endpoint = AnimeEndpoint.roles(animeId: animeId)
+        return try await networkManager.requestArray(endpoint)
     }
 
-    /// Fetches anime similar to the given title.
-    ///
-    /// - Parameter animeId: Shikimori anime ID.
-    /// - Returns: Array of ``Anime``.
+    /// Get similar anime
+    /// - Parameter animeId: Anime ID
+    /// - Returns: Array of similar anime
     public func getSimilar(animeId: Int) async throws -> [Anime] {
-        try await networkManager.requestArray(AnimeEndpoint.similar(animeId: animeId))
+        let endpoint = AnimeEndpoint.similar(animeId: animeId)
+        return try await networkManager.requestArray(endpoint)
     }
 
-    /// Fetches related titles (sequels, prequels, adaptations, etc.).
-    ///
-    /// - Parameter animeId: Shikimori anime ID.
-    /// - Returns: Array of ``Related``.
+    /// Get related anime
+    /// - Parameter animeId: Anime ID
+    /// - Returns: Array of related items
     public func getRelated(animeId: Int) async throws -> [Related] {
-        try await networkManager.requestArray(AnimeEndpoint.related(animeId: animeId))
+        let endpoint = AnimeEndpoint.related(animeId: animeId)
+        return try await networkManager.requestArray(endpoint)
     }
 
-    /// Fetches the franchise graph for an anime (nodes + directed links).
-    ///
-    /// - Parameter animeId: Shikimori anime ID.
-    /// - Returns: ``Franchise`` containing nodes and links.
+    /// Get anime franchise
+    /// - Parameter animeId: Anime ID
+    /// - Returns: Franchise information
     public func getFranchise(animeId: Int) async throws -> Franchise {
-        try await networkManager.request(AnimeEndpoint.franchise(animeId: animeId))
+        let endpoint = AnimeEndpoint.franchise(animeId: animeId)
+        return try await networkManager.request(endpoint)
     }
 
-    /// Fetches external links associated with an anime (e.g. MAL, ANN).
-    ///
-    /// - Parameter animeId: Shikimori anime ID.
-    /// - Returns: Array of ``ExternalLink``.
+    /// Get external links for anime
+    /// - Parameter animeId: Anime ID
+    /// - Returns: Array of external links
     public func getExternalLinks(animeId: Int) async throws -> [ExternalLink] {
-        try await networkManager.requestArray(AnimeEndpoint.externalLinks(animeId: animeId))
+        let endpoint = AnimeEndpoint.externalLinks(animeId: animeId)
+        return try await networkManager.requestArray(endpoint)
     }
 
-    /// Fetches screenshots for an anime.
-    ///
-    /// - Parameter animeId: Shikimori anime ID.
-    /// - Returns: Array of ``Screenshot``.
+    /// Get screenshots for anime
+    /// - Parameter animeId: Anime ID
+    /// - Returns: Array of screenshots
     public func getScreenshots(animeId: Int) async throws -> [Screenshot] {
-        try await networkManager.requestArray(AnimeEndpoint.screenshots(animeId: animeId))
+        let endpoint = AnimeEndpoint.screenshots(animeId: animeId)
+        return try await networkManager.requestArray(endpoint)
     }
 }
