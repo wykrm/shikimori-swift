@@ -1,15 +1,15 @@
 import Foundation
 
-/// Supported HTTP methods.
+/// HTTP method
 public enum HTTPMethod: String {
-    case get    = "GET"
-    case post   = "POST"
-    case put    = "PUT"
-    case patch  = "PATCH"
+    case get = "GET"
+    case post = "POST"
+    case put = "PUT"
+    case patch = "PATCH"
     case delete = "DELETE"
 }
 
-/// Describes a single API endpoint — its path, HTTP method, query parameters, body, and headers.
+/// API endpoint definition
 public protocol Endpoint {
     var path: String { get }
     var method: HTTPMethod { get }
@@ -19,13 +19,12 @@ public protocol Endpoint {
 }
 
 extension Endpoint {
-    public var queryItems: [URLQueryItem]? { nil }
-    public var body: Data? { nil }
-    public var headers: [String: String] { [:] }
+    var queryItems: [URLQueryItem]? { nil }
+    var body: Data? { nil }
+    var headers: [String: String] { [:] }
 }
 
-// MARK: - Anime Endpoints
-
+/// Anime API endpoints
 enum AnimeEndpoint: Endpoint {
     case list(page: Int, limit: Int, parameters: [String: String])
     case detail(id: Int)
@@ -57,7 +56,9 @@ enum AnimeEndpoint: Endpoint {
         }
     }
 
-    var method: HTTPMethod { .get }
+    var method: HTTPMethod {
+        .get
+    }
 
     var queryItems: [URLQueryItem]? {
         switch self {
@@ -76,8 +77,7 @@ enum AnimeEndpoint: Endpoint {
     }
 }
 
-// MARK: - Character Endpoints
-
+/// Character API endpoints
 enum CharacterEndpoint: Endpoint {
     case list(page: Int, limit: Int, search: String?)
     case detail(id: Int)
@@ -94,7 +94,9 @@ enum CharacterEndpoint: Endpoint {
         }
     }
 
-    var method: HTTPMethod { .get }
+    var method: HTTPMethod {
+        .get
+    }
 
     var queryItems: [URLQueryItem]? {
         switch self {
@@ -103,7 +105,7 @@ enum CharacterEndpoint: Endpoint {
                 URLQueryItem(name: "page", value: String(page)),
                 URLQueryItem(name: "limit", value: String(limit))
             ]
-            if let search {
+            if let search = search {
                 items.append(URLQueryItem(name: "search", value: search))
             }
             return items
@@ -118,19 +120,25 @@ enum CharacterEndpoint: Endpoint {
     }
 }
 
-// MARK: - GraphQL Endpoint
-
+/// GraphQL endpoint
 enum GraphQLEndpoint: Endpoint {
     case query(query: String, variables: [String: Any]?)
 
-    var path: String { "/api/graphql" }
-    var method: HTTPMethod { .post }
+    var path: String {
+        "/api/graphql"
+    }
+
+    var method: HTTPMethod {
+        .post
+    }
 
     var body: Data? {
         switch self {
         case .query(let query, let variables):
             var json: [String: Any] = ["query": query]
-            if let variables { json["variables"] = variables }
+            if let variables = variables {
+                json["variables"] = variables
+            }
             return try? JSONSerialization.data(withJSONObject: json)
         }
     }

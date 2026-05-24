@@ -1,26 +1,16 @@
 import Foundation
 
-/// Errors that can be thrown by ShikimoriKit.
+/// Errors that can occur when working with Shikimori API
 public enum ShikimoriError: Error {
-    /// A network-level error occurred (e.g. no connection).
     case networkError(Error)
-    /// The server response could not be decoded into the expected type.
     case decodingError(Error)
-    /// The URL could not be constructed from the given parameters.
     case invalidURL
-    /// The server returned a response that is not a valid HTTP response.
     case invalidResponse
-    /// The request was rejected because the API rate limit was exceeded.
     case rateLimitExceeded
-    /// The API returned an error with a specific HTTP status code and message.
     case apiError(code: Int, message: String)
-    /// No `User-Agent` header was provided (required by Shikimori).
     case missingUserAgent
-    /// The request requires authentication, but no valid credentials were supplied.
     case unauthorized
-    /// The requested resource does not exist.
     case notFound
-    /// The server returned a 5xx error.
     case serverError(code: Int)
 }
 
@@ -40,9 +30,9 @@ extension ShikimoriError: LocalizedError {
         case .apiError(let code, let message):
             return "API error (\(code)): \(message)"
         case .missingUserAgent:
-            return "A User-Agent header is required by the Shikimori API"
+            return "User-Agent header is required"
         case .unauthorized:
-            return "Unauthorized — check your credentials or access token"
+            return "Unauthorized. Please check your credentials."
         case .notFound:
             return "Resource not found"
         case .serverError(let code):
